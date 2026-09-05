@@ -1,1 +1,11 @@
-fg
+[[Home]]
+
+[[Getting Started]]
+[[Architecture]]
+[[Design System]]
+[[Accessibility]]
+[[Performance]]
+[[Content Management]]
+[[AI Assistant]]
+[[Deployment]]
+[[Testing]]

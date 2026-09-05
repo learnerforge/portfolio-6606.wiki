@@ -1,1 +1,1 @@
-hli
+Portfolio of **Ganesh Bakkera** · Vue 3 + Vite + GSAP + Three.js · [Repository](https://github.com/learnerforge/portfolio-6606)
