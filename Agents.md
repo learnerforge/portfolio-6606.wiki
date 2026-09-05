@@ -128,3 +128,19 @@ The single proven byte-saving move is to **remove `WebGLRenderer` from the parti
 - Vercel compression docs (brotli %%): https://vercel.com/docs/how-vercel-cdn-works/compression
 - Web Almanac page weight: https://almanac.httparchive.org/en/2025/page-weight
 - WebP size claims: https://developers.google.com/speed/webp
+
+---
+
+## 6. Implementation results (measured, Sept 2026)
+
+The roadmap was applied to this repo; **every claim was re-measured after building with Vite 8.2.1**, and ineffective approaches were reverted.
+
+| Change | Result |
+|---|---|
+| ParticleBackdrop rewritten from three.js `Points` → **bare WebGL** (~150 lines, zero deps) | Kept. Removed three from the particle path entirely; visuals preserved (same GLSL math, opacity scrub, wake-window loop). |
+| `three` alias → `three/build/three.module.min.js` | **Reverted.** Made the chunk *worse*: 578.7 kB / 147.6 kB gzip (vs 528/132) — bundling the pre-mangled file defeats further minification. |
+| Named imports (`import { WebGLRenderer, … } from 'three'`) | **Reverted.** With Vite 8/Rolldown the whole three module was tree-shaken **out** of the build (HeroScene chunk 6.6 kB, no renderer impl → broken runtime). |
+| `@yushijinhun/three-minifier-rollup` | **Reverted.** No gain: hero chunk 534.4 kB / 134.4 kB gzip (vs 528/132). |
+| Lightning CSS `css.transformer` | Kept. Neutral: CSS 49.0 kB (was 48.97). |
+
+**Net bundle result — the three.js floor is real.** Total output stayed ~870 kB raw / ~262 kB gzip, because the hero's `WebGLRenderer` scene (528→534 kB, ~132 kB gzip) cannot be tree-shaken below ~85 kB gzip (research §2.1), and in this repo it now fully dominates. The **only** measured path to ~half is removing three from the **hero** scene: port to OGL (~33 kB gzip, §2.2). Everything else (lazy-loading, gsap/ScrollTrigger/SplitText/lenis subpath imports, registerPlugin placement, esbuild minifier, no manualChunks, gzip-only on GitHub Pages, single SVG asset) was already optimal.
